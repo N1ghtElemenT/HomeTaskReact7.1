@@ -33,56 +33,68 @@ const BookCreate: React.FC<Props> = ({ onCreated }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const price = Number(form.price);
-
-    if (!form.title || !form.author || !form.ISBN || !form.price || !form.img || !form.description) {
+    if (
+      !form.title ||
+      !form.author ||
+      !form.ISBN ||
+      !form.price ||
+      !form.img ||
+      !form.description
+    ) {
       alert("Всі поля обовʼязкові");
       return;
     }
 
-    if (isNaN(price) || price < 0) {
-      alert("Ціна повинна бути числом і не меншою за 0");
+    if (!/^\d+(\.\d{1,2})?$/.test(form.price)) {
+      alert("Ціна повинна бути числом (можна з крапкою)");
       return;
     }
 
-    const newBook: Book = {
-      id: crypto.randomUUID(),
+    const newBook = {
       title: form.title,
       author: form.author,
       ISBN: form.ISBN,
-      price,
+      price: Number(form.price),
       img: form.img,
       description: form.description,
       isExist: form.isExist,
     };
 
-    alert(`
-        Нова книга:
-        Назва: ${newBook.title}
-        Автор: ${newBook.author}
-        ISBN: ${newBook.ISBN}
-        Ціна: ${newBook.price}
-        В наявності: ${newBook.isExist ? "Так" : "Ні"}
-    `);
+    try {
+      const res = await fetch(`${API_URL}/books`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newBook),
+      });
 
-    const res = await fetch(`${API_URL}/books`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newBook),
-    });
+      if (!res.ok) {
+        alert("Помилка при збереженні книги");
+        return;
+      }
 
-    const saved = await res.json();
-    onCreated(saved);
+      const saved: Book = await res.json();
+      alert(
+        `Книгу успішно створено!\n\n` +
+        `Назва: ${saved.title}\n` +
+        `Автор: ${saved.author}\n` +
+        `ISBN: ${saved.ISBN}\n` +
+        `Ціна: ${saved.price}\n` +
+        `В наявності: ${saved.isExist ? "Так" : "Ні"}`
+      );
+      onCreated(saved);
 
-    setForm({
-      title: "",
-      author: "",
-      ISBN: "",
-      price: "",
-      img: "",
-      description: "",
-      isExist: false,
-    });
+      setForm({
+        title: "",
+        author: "",
+        ISBN: "",
+        price: "",
+        img: "",
+        description: "",
+        isExist: false,
+      });
+    } catch {
+      alert("Помилка зʼєднання з сервером");
+    }
   };
 
   return (
@@ -90,40 +102,21 @@ const BookCreate: React.FC<Props> = ({ onCreated }) => {
       <form className="book-form" onSubmit={handleSubmit}>
         <h2>НОВА КНИГА</h2>
 
-        <input
-          name="title"
-          placeholder="title *"
-          value={form.title}
-          onChange={handleChange}
-        />
-
-        <input
-          name="author"
-          placeholder="author *"
-          value={form.author}
-          onChange={handleChange}
-        />
-
-        <input
-          name="ISBN"
-          placeholder="ISBN *"
-          value={form.ISBN}
-          onChange={handleChange}
-        />
+        <input name="title" placeholder="title *" value={form.title} onChange={handleChange} />
+        <input name="author" placeholder="author *" value={form.author} onChange={handleChange} />
+        <input name="ISBN" placeholder="ISBN *" value={form.ISBN} onChange={handleChange} />
 
         <input
           name="price"
+          type="number"
+          step="0.01"
+          min="0"
           placeholder="price *"
           value={form.price}
           onChange={handleChange}
         />
 
-        <input
-          name="img"
-          placeholder="image *"
-          value={form.img}
-          onChange={handleChange}
-        />
+        <input name="img" placeholder="image *" value={form.img} onChange={handleChange} />
 
         <textarea
           name="description"
@@ -134,11 +127,7 @@ const BookCreate: React.FC<Props> = ({ onCreated }) => {
 
         <label className="checkbox">
           <span>isExist</span>
-          <input
-            type="checkbox"
-            checked={form.isExist}
-            onChange={handleChange}
-          />
+          <input type="checkbox" checked={form.isExist} onChange={handleChange} />
         </label>
 
         <button type="submit">ЗБЕРЕГТИ</button>

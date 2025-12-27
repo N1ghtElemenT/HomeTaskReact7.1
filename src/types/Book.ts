@@ -1,5 +1,5 @@
 export interface Book {
-  id: string;
+  id: number;
   ISBN: string;
   title: string;
   img: string;

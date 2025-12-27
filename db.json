@@ -219,6 +219,26 @@
       "img": "https://covers.openlibrary.org/b/id/15532924-L.jpg",
       "description": "Html Java codding.",
       "isExist": true
+    },
+    {
+      "id": "050d",
+      "title": "TypeScript",
+      "author": "Nikita Tkachenko",
+      "ISBN": "978-23",
+      "price": 56.99,
+      "img": "https://covers.openlibrary.org/b/id/15135688-L.jpg",
+      "description": "TypeScript codding",
+      "isExist": false
+    },
+    {
+      "id": "e8b6",
+      "title": "JavaScript, TypeScript",
+      "author": "Nikita Tkachenko",
+      "ISBN": "978-24",
+      "price": 21.99,
+      "img": "https://covers.openlibrary.org/b/id/15135678-L.jpg",
+      "description": "Programming on JavaScript and TypeScript",
+      "isExist": true
     }
   ]
 }
